@@ -7,7 +7,18 @@ export function Hero() {
   return (
     <section id="home" className="wrap grid items-center gap-14 pb-20 pt-16 md:pb-24 md:pt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <Reveal className="flex flex-col gap-7">
-        <p className="font-mono text-[12px] tracking-[0.08em] text-accent sm:text-[13px]">{hero.eyebrow}</p>
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-warm/40 bg-warm/10 text-sm font-semibold text-warm"
+          >
+            RP
+          </span>
+          <p className="text-[15px] leading-snug text-soft">
+            Hi, I&apos;m <span className="font-medium text-ink">{site.name}</span>
+            <span className="block font-mono text-[12px] tracking-[0.08em] text-accent">{hero.eyebrow}</span>
+          </p>
+        </div>
         <h1 className="max-w-[13ch] text-[42px] font-semibold leading-[1.02] tracking-tightest sm:text-[56px] lg:text-[64px]">
           {hero.title}
         </h1>

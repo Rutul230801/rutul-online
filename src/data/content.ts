@@ -14,8 +14,10 @@ export const site = {
   location: "India",
   linkedin: "https://www.linkedin.com/in/rutul-patel-data-scientist-genai",
   github: null as string | null, // e.g. "https://github.com/your-username"
+  city: "Ahmedabad",
+  title: "Rutul Patel — AI Engineer & Data Scientist | LLM, RAG & Fintech AI",
   description:
-    "Rutul Patel is an AI engineer and data scientist building production machine learning, LLM, RAG and AI agent systems — from fintech credit models and AI voice agents to multilingual chatbots and computer vision.",
+    "Rutul Patel, AI engineer and data scientist in India, builds production LLM, RAG and AI agent systems: 40% AI call conversion, 91→96% loan recovery.",
 };
 
 export const nav = [
@@ -24,6 +26,7 @@ export const nav = [
   { id: "expertise", label: "Expertise" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
+  { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -247,6 +250,80 @@ export const services = [
   { title: "Backend & API Engineering", text: "FastAPI services, data models and CI/CD that hold up under real traffic." },
   { title: "Data Science & Predictive Analytics", text: "Turning raw operational data into decisions underwriters and managers trust." },
   { title: "AI Workflow Automation", text: "Document, email, WhatsApp and calling workflows automated end to end." },
+];
+
+/** Shown in the footer and used as dateModified in structured data. Update when content changes. */
+export const lastUpdated = { iso: "2026-12-19", label: "December 2026" };
+
+/**
+ * Standalone, quotable definition (GEO): answer-first, 25–50 words,
+ * so search engines and AI assistants can lift it verbatim.
+ */
+export const definition =
+  "Rutul Patel is an AI engineer and data scientist based in Ahmedabad, India, with 4+ years of experience building production machine learning and LLM systems — including AI voice agents, credit risk models, RAG chatbots and computer vision — for fintech, real estate, sports and HR tech.";
+
+export const facts: { k: string; v: string }[] = [
+  { k: "Role", v: "AI Engineer & Data Scientist (freelance)" },
+  { k: "Based in", v: "Ahmedabad, India · works remotely worldwide" },
+  { k: "Experience", v: "4+ years — Python developer (2022), data scientist (2024), freelance AI engineer (2026)" },
+  { k: "Specialties", v: "LLM apps, RAG, AI agents, voice AI, credit risk ML, document AI, computer vision" },
+  { k: "Production results", v: "40% loan-acceptance call conversion · recovery 91% → 96% · ~99% transaction tagging accuracy" },
+  { k: "Education", v: "M.Sc. Data Science, DA-IICT (2024) · B.Sc. Mathematics, St. Xavier's College (2022)" },
+  { k: "Recognition", v: "Data Insight Award, Chinmay Finlease (June 2025)" },
+  { k: "Availability", v: "Open to remote roles, freelance projects and collaborations" },
+];
+
+export const process = [
+  {
+    title: "Understand the real problem",
+    text: "I start with the people who will use the system — underwriters, callers, coaches — and the number that tells us it worked.",
+  },
+  {
+    title: "Prototype on real data",
+    text: "Messy statements, noisy calls and shaky video expose the hard parts early, long before a polished demo would.",
+  },
+  {
+    title: "Build in the guardrails",
+    text: "Grounding checks, confirmation steps, audit logs and tests, so the AI stays accurate when nobody is watching.",
+  },
+  {
+    title: "Ship, measure, improve",
+    text: "Deploy with monitoring, compare against the baseline, and keep iterating on what the numbers say.",
+  },
+];
+
+export const beyond = {
+  title: "Beyond the code",
+  text: "I studied mathematics before data science, and I still think best with a puzzle in front of me. Away from the keyboard you'll find me on a kabaddi court — a sport that rewards reading the room, timing and teamwork, which turns out to be good training for engineering too.",
+  interests: ["Mathematics", "Puzzle solving", "Kabaddi"],
+};
+
+/** Visible FAQ — mirrored exactly in FAQPage structured data. */
+export const faq: { q: string; a: string }[] = [
+  {
+    q: "Who is Rutul Patel?",
+    a: "Rutul Patel is an AI engineer and data scientist from Ahmedabad, India. He has 4+ years of experience building production machine learning and LLM systems, and holds an M.Sc. in Data Science from DA-IICT. He currently works as a freelance AI engineer for clients in Asia and Europe.",
+  },
+  {
+    q: "What does Rutul Patel specialise in?",
+    a: "He specialises in production AI: LLM applications, retrieval-augmented generation (RAG), tool-calling and voice AI agents, credit risk and fintech machine learning, document AI and OCR, and computer vision. He builds the full stack around them with Python, FastAPI, Docker and AWS or Google Cloud.",
+  },
+  {
+    q: "What results has Rutul Patel delivered?",
+    a: "At Chinmay Finlease, his AI voice agents reached a 40% conversion rate on connected loan-acceptance calls, his credit risk models lifted monthly recovery from 91% to 96%, and his bank statement classifier tagged transactions with about 99% accuracy while cutting manual processing by 30–35%.",
+  },
+  {
+    q: "Does Rutul Patel have fintech experience?",
+    a: "Yes. From 2024 to 2026 he was a data scientist at Chinmay Finlease Limited, a lending company, where he built AI across the loan lifecycle: KYC and document fraud detection, bank statement analysis, FOIR and credit risk models, AI voice agents for loan acceptance, and collections.",
+  },
+  {
+    q: "Is Rutul Patel available for freelance or remote work?",
+    a: "Yes. He is open to freelance AI projects, remote full-time roles and collaborations. The best way to reach him is by email at work.rutulpatel@gmail.com or through LinkedIn.",
+  },
+  {
+    q: "What technologies does Rutul Patel use?",
+    a: "His core stack is Python, FastAPI, PostgreSQL with pgvector, Firestore, Docker, AWS and Google Cloud Run, with OpenAI and Anthropic Claude models for LLM work, Scikit-Learn and PyTorch for machine learning, and YOLO, OpenCV and MediaPipe for computer vision.",
+  },
 ];
 
 export const contact = {

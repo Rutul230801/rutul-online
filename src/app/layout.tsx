@@ -2,31 +2,52 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { site } from "@/data/content";
+import { buildStructuredData } from "@/lib/structuredData";
 import "./globals.css";
-
-const title = `${site.name} — ${site.role}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title,
+  title: site.title,
   description: site.description,
+  applicationName: site.name,
   keywords: [
-    "AI Engineer", "Data Scientist", "Generative AI", "LLM", "RAG", "AI Agents",
-    "Machine Learning", "FastAPI", "Fintech AI", "Computer Vision", "Freelance AI Engineer India",
+    "Rutul Patel",
+    "AI Engineer",
+    "Data Scientist",
+    "Generative AI engineer",
+    "LLM engineer",
+    "RAG",
+    "AI agents",
+    "Voice AI",
+    "Fintech AI",
+    "Credit risk modeling",
+    "Computer vision",
+    "FastAPI",
+    "Freelance AI engineer India",
+    "AI engineer Ahmedabad",
   ],
   authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   alternates: { canonical: "/" },
   icons: { icon: "/favicon.svg" },
   openGraph: {
-    type: "website",
+    type: "profile",
+    firstName: "Rutul",
+    lastName: "Patel",
     url: site.url,
     siteName: site.name,
-    title,
+    title: site.title,
     description: site.description,
-    locale: "en_US",
+    locale: "en_IN",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Rutul Patel — AI Engineer & Data Scientist" }],
   },
-  twitter: { card: "summary", title, description: site.description },
-  robots: { index: true, follow: true },
+  twitter: { card: "summary_large_image", title: site.title, description: site.description, images: ["/og.png"] },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  other: { "geo.region": "IN-GJ", "geo.placename": site.city },
 };
 
 export const viewport: Viewport = {
@@ -35,22 +56,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  jobTitle: site.role,
-  url: site.url,
-  email: `mailto:${site.email}`,
-  address: { "@type": "PostalAddress", addressCountry: "IN" },
-  sameAs: [site.linkedin, site.github].filter(Boolean),
-  alumniOf: "Dhirubhai Ambani Institute of Information and Communication Technology",
-  knowsAbout: ["Machine Learning", "Large Language Models", "RAG", "AI Agents", "Computer Vision", "FastAPI"],
-};
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable profile" />
+      </head>
       <body className="bg-bg font-sans text-ink antialiased">
         <a
           href="#main"
@@ -61,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
         />
       </body>
     </html>

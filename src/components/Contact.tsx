@@ -50,7 +50,7 @@ export function Contact() {
     <section id="contact" className="border-t border-line bg-bg2">
       <div className="wrap grid gap-14 py-24 md:py-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-[72px]">
         <Reveal className="flex flex-col gap-6">
-          <p className="eyebrow">06 — Contact</p>
+          <p className="eyebrow">07 — Contact</p>
           <h2 className="max-w-[14ch] text-[40px] font-semibold leading-[1.02] tracking-tightest sm:text-[60px]">{contact.title}</h2>
           <p className="max-w-[46ch] text-lg text-mute">{contact.lead}</p>
 

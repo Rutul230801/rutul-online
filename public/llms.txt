@@ -1,0 +1,34 @@
+# Rutul Patel
+
+> Rutul Patel is an AI engineer and data scientist based in Ahmedabad, India, with 4+ years of experience building production machine learning and LLM systems — including AI voice agents, credit risk models, RAG chatbots and computer vision — for fintech, real estate, sports and HR tech.
+
+Website: https://rutul.online/
+LinkedIn: https://www.linkedin.com/in/rutul-patel-data-scientist-genai
+Email: work.rutulpatel@gmail.com
+Availability: open to remote roles, freelance projects and collaborations.
+Last updated: 2026-12-19
+
+## Experience
+
+- Freelance AI Engineer (Sep 2026 – present): RAG chatbots, AI agents, computer vision and AI assessment tools for clients in Asia and Europe.
+- Data Scientist, Chinmay Finlease Limited, Ahmedabad (Apr 2024 – Sep 2026): AI voice calling platform (40% conversion on connected loan-acceptance calls); credit risk models (monthly recovery 91% → 96%); bank statement classifier (~99% accuracy, 30–35% less manual processing); FOIR engine over 15,000+ accounts; document fraud detection. Data Insight Award, June 2025.
+- Python Developer, Lunex Solutions, Ahmedabad (Jan 2022 – Mar 2024): OCR and KYC validation with PyTesseract and AWS Textract; Django job portal.
+
+## Selected projects
+
+- Multilingual real estate assistant and admin copilot (client: SparkBeta Tech / Tajlandia.com): FastAPI backend with a GPT-4o-mini buyer chatbot (English, Polish, Thai) and a tool-calling Claude admin copilot; RAG with grounding checks, claim verification, propose→confirm admin writes, audit log, RBAC; CI/CD with 180+ test files to GCP Cloud Run.
+- Enterprise AI voice calling platform: LLM voice agents for loan acceptance, EMI reminders and recovery across India and Canada; 40% conversion on connected calls.
+- Real-time bank statement analyzer: SVC + Naive Bayes + Aho-Corasick transaction classifier, ~99% accuracy.
+- Credit risk and FOIR capacity engine: 15,000+ credit accounts; monthly recovery 91% → 96%.
+- Document intelligence and fraud detection: OCR, KYC validation, PDF tampering detection.
+- Football match analytics from video: YOLO + ByteTrack player and ball tracking, possession and pass networks, match reports for coaches.
+- AI interview and proctoring platform: LLM answer scoring, gaze tracking, tab-switch and copy-paste detection.
+
+## Skills
+
+Python, machine learning, deep learning, NLP, LLMs (OpenAI, Anthropic Claude), RAG, AI agents, prompt engineering, vector databases (pgvector), FastAPI, PostgreSQL, Firestore, Docker, AWS, Google Cloud, Scikit-Learn, PyTorch, YOLO, OpenCV, MediaPipe, AWS Textract.
+
+## Education
+
+- M.Sc. in Data Science, Dhirubhai Ambani Institute of ICT (DA-IICT), 2024
+- B.Sc. in Mathematics, St. Xavier's College, Ahmedabad, 2022

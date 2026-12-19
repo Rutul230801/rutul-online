@@ -13,6 +13,7 @@ const config: Config = {
         mute: "#9299A5",
         dim: "#5B6270",
         accent: "#A5B4FC",
+        warm: "#F5C08A",
         line: "rgba(255,255,255,0.08)",
         line2: "rgba(255,255,255,0.14)",
       },
