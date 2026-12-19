@@ -1,17 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Download, Menu, X } from "lucide-react";
 import { nav, site } from "@/data/content";
 
+/**
+ * Sticky top bar. On the homepage it tracks the section in view; on case-study
+ * pages the same links point back to homepage sections. No animation library:
+ * the active underline and mobile menu are plain CSS.
+ */
 export function Nav() {
-  const [active, setActive] = useState<string>("home");
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const [active, setActive] = useState<string>(onHome ? "home" : "projects");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  // Highlight the section currently in view.
   useEffect(() => {
+    if (!onHome) return;
     const sections = nav
       .map((n) => document.getElementById(n.id))
       .filter((el): el is HTMLElement => el !== null);
@@ -20,11 +27,11 @@ export function Nav() {
         const visible = entries.filter((e) => e.isIntersecting);
         if (visible.length) setActive(visible[0].target.id);
       },
-      { rootMargin: "-45% 0px -50% 0px" },
+      { rootMargin: "-40% 0px -55% 0px" },
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [onHome]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -33,7 +40,6 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu on Escape.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -41,46 +47,48 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
-        scrolled || open ? "border-line bg-bg/90 backdrop-blur-md" : "border-transparent bg-bg"
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+        scrolled || open ? "border-line bg-bg/95 backdrop-blur" : "border-transparent bg-bg"
       }`}
     >
-      <nav aria-label="Main" className="wrap flex h-16 items-center gap-2">
-        <a href="#home" className="mr-auto flex items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-tight">
-          <span aria-hidden className="inline-block h-[22px] w-[22px] rounded-full border-[1.5px] border-accent" />
+      <nav aria-label="Main" className="wrap flex h-16 items-center gap-1">
+        <a href={href("home")} className="mr-auto flex min-h-[44px] items-center gap-2.5 whitespace-nowrap font-semibold tracking-tight text-ink">
+          <span aria-hidden className="grid h-7 w-7 place-items-center rounded-[7px] bg-ink text-[11px] font-semibold tracking-wide text-bg">
+            RP
+          </span>
           {site.name}
         </a>
 
-        <ul className="hidden items-center gap-0.5 lg:flex">
-          {nav.map((n) => (
-            <li key={n.id}>
-              <a
-                href={`#${n.id}`}
-                aria-current={active === n.id ? "true" : undefined}
-                className={`relative rounded-md px-3 py-2.5 text-sm transition-colors hover:text-ink ${
-                  active === n.id ? "text-ink" : "text-mute"
-                }`}
-              >
-                {n.label}
-                {active === n.id && (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute inset-x-3 -bottom-px h-px bg-accent"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+        <ul className="hidden items-center lg:flex">
+          {nav.map((n) => {
+            const isActive = active === n.id;
+            return (
+              <li key={n.id}>
+                <a
+                  href={href(n.id)}
+                  aria-current={isActive ? (onHome ? "location" : "page") : undefined}
+                  className={`relative block px-3 py-2.5 text-sm transition-colors hover:text-ink ${isActive ? "text-ink" : "text-mute"}`}
+                >
+                  {n.label}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-x-3 bottom-1 h-[1.5px] origin-left bg-accent transition-transform duration-300 ${
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    }`}
                   />
-                )}
-              </a>
-            </li>
-          ))}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        <a
-          href="#contact"
-          className="ml-3 hidden min-h-[40px] items-center whitespace-nowrap rounded-md bg-ink px-4 text-sm font-medium text-bg transition-transform hover:-translate-y-px sm:inline-flex"
-        >
-          Let&apos;s Connect
+        <a href={site.resume} download className="btn-secondary ml-3 hidden min-h-[40px] px-4 text-sm sm:inline-flex">
+          <Download size={15} aria-hidden />
+          Résumé
         </a>
 
         <button
@@ -89,47 +97,33 @@ export function Nav() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="ml-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-ink lg:hidden"
+          className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink lg:hidden"
         >
-          {open ? <X size={20} /> : <Menu size={20} />}
+          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
         </button>
       </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-line lg:hidden"
-          >
-            <ul className="wrap flex flex-col py-3">
-              {nav.map((n) => (
-                <li key={n.id}>
-                  <a
-                    href={`#${n.id}`}
-                    onClick={() => setOpen(false)}
-                    className={`block py-3 text-lg ${active === n.id ? "text-ink" : "text-mute"}`}
-                  >
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-              <li className="pt-2">
-                <a
-                  href="#contact"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] items-center rounded-md bg-ink px-4 text-sm font-medium text-bg"
-                >
-                  Let&apos;s Connect
-                </a>
-              </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div id="mobile-menu" hidden={!open} className="border-t border-line lg:hidden">
+        <ul className="wrap flex flex-col py-2">
+          {nav.map((n) => (
+            <li key={n.id}>
+              <a
+                href={href(n.id)}
+                onClick={() => setOpen(false)}
+                className={`flex min-h-[48px] items-center text-lg ${active === n.id ? "text-ink" : "text-mute"}`}
+              >
+                {n.label}
+              </a>
+            </li>
+          ))}
+          <li className="py-3">
+            <a href={site.resume} download className="btn-secondary w-full">
+              <Download size={16} aria-hidden />
+              Download résumé (PDF)
+            </a>
+          </li>
+        </ul>
+      </div>
     </header>
   );
 }

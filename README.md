@@ -41,3 +41,12 @@ public/         CNAME (rutul.online), favicon
 
 - The contact form opens the visitor's email app with the message filled in (GitHub Pages has no server). To receive messages directly, point the form at a service such as Formspree.
 - Accessibility: semantic landmarks, skip link, visible focus, 44px touch targets, reduced-motion support.
+
+## Redesign (Dec 2026) — quick reference
+
+- **Content:** everything is in `src/data/content.ts`. Case studies are the `projects` array; each one becomes `/projects/<slug>/`.
+- **Photo / GitHub / booking link:** set `site.portrait`, `site.github`, `site.booking` in `content.ts`.
+- **Testimonials / writing:** add real entries to `testimonials` / `writing` — the sections stay hidden while empty.
+- **Contact form:** create a Formspree (or similar) form, then in GitHub → Settings → Secrets and variables → Actions → Variables add `FORM_ENDPOINT` = the form URL. Without it, the form opens the visitor's email app.
+- **Résumé:** replace `public/Rutul-Patel-Resume.pdf`.
+- **Social image:** `python scripts/make-og-image.py`.
