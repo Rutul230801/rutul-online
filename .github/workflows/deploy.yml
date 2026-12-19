@@ -25,7 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm run build
+        env:
+          # Optional: set a repository variable FORM_ENDPOINT (e.g. a Formspree form URL)
+          # to send contact-form messages directly. Empty = the form opens the visitor's email app.
+          NEXT_PUBLIC_FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

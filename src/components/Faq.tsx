@@ -9,14 +9,14 @@ import { SectionHeading } from "./SectionHeading";
  */
 export function Faq() {
   return (
-    <section id="faq" className="border-t border-line bg-bg2">
+    <section id="faq" aria-labelledby="faq-title" className="border-t border-line bg-bg2">
       <div className="wrap grid gap-12 py-24 md:py-28 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-        <SectionHeading index="06" label="FAQ" title="Questions people ask me." className="self-start lg:sticky lg:top-28" />
+        <SectionHeading id="faq-title" index="06" label="FAQ" title="Questions people ask me." className="self-start lg:sticky lg:top-28" />
         <Reveal delay={0.1}>
           <div className="border-b border-line">
             {faq.map((item, i) => (
               <details key={item.q} open={i === 0} className="group border-t border-line">
-                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-medium transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-medium transition-colors text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
                   <h3>{item.q}</h3>
                   <Plus
                     size={18}
@@ -24,7 +24,7 @@ export function Faq() {
                     className="shrink-0 text-mute transition-transform duration-300 group-open:rotate-45"
                   />
                 </summary>
-                <p className="max-w-[68ch] pb-6 leading-relaxed text-soft">{item.a}</p>
+                <p className="max-w-[68ch] pb-6 leading-relaxed text-body">{item.a}</p>
               </details>
             ))}
           </div>

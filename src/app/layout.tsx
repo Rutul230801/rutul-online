@@ -2,30 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { site } from "@/data/content";
-import { buildStructuredData } from "@/lib/structuredData";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
+  title: { default: site.title, template: "%s" },
   description: site.description,
   applicationName: site.name,
-  keywords: [
-    "Rutul Patel",
-    "AI Engineer",
-    "Data Scientist",
-    "Generative AI engineer",
-    "LLM engineer",
-    "RAG",
-    "AI agents",
-    "Voice AI",
-    "Fintech AI",
-    "Credit risk modeling",
-    "Computer vision",
-    "FastAPI",
-    "Freelance AI engineer India",
-    "AI engineer Ahmedabad",
-  ],
+  keywords: ["Rutul Patel", "AI Engineer", "Data Scientist", "Generative AI", "RAG", "AI agents", "Machine learning", "Freelance AI engineer India"],
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   alternates: { canonical: "/" },
@@ -51,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0D10",
+  themeColor: "#FAFAF7",
   width: "device-width",
   initialScale: 1,
 };
@@ -70,10 +54,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
-        />
       </body>
     </html>
   );

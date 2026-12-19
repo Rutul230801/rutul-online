@@ -1,39 +1,91 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { Check, Copy, Loader2 } from "lucide-react";
 import { contact, site } from "@/data/content";
-import { Reveal } from "./Reveal";
+import { SocialLinks } from "./SocialLinks";
 
-type Status = { kind: "idle" } | { kind: "error"; msg: string } | { kind: "ready"; href: string };
+/**
+ * Contact form.
+ *
+ * The site is static (GitHub Pages), so messages go to a form service.
+ * Set NEXT_PUBLIC_FORM_ENDPOINT at build time (e.g. a Formspree form URL —
+ * these are public endpoints, not secrets). Without it the form composes the
+ * same message in the visitor's email app and says so — it never pretends a
+ * message was sent.
+ *
+ * Spam protection: a hidden honeypot field plus a minimum fill time.
+ */
+const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+const MIN_FILL_MS = 2500;
 
-const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+type Fields = { name: string; email: string; company: string; type: string; message: string };
+type Errors = Partial<Record<keyof Fields, string>>;
+type Status = "idle" | "sending" | "sent" | "error" | "mail";
+
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+function validate(f: Fields): Errors {
+  const e: Errors = {};
+  if (f.name.length < 2) e.name = "Please enter your name.";
+  if (!isEmail(f.email)) e.email = "Please enter a valid email address.";
+  if (f.message.length < 20) e.message = "A couple of sentences helps — at least 20 characters.";
+  if (f.message.length > 5000) e.message = "Please keep it under 5,000 characters.";
+  return e;
+}
 
 export function Contact() {
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const started = useRef<number>(Date.now());
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const [mailHref, setMailHref] = useState("");
   const [copied, setCopied] = useState(false);
 
-  /**
-   * GitHub Pages is static hosting, so the form composes an email in the
-   * visitor's mail app instead of posting to a server. It never claims a
-   * message was sent.
-   */
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? "").trim();
+    const fields: Fields = { name: get("name"), email: get("email"), company: get("company"), type: get("type"), message: get("message") };
 
-    if (!name || !isEmail(email) || message.length < 10) {
-      setStatus({ kind: "error", msg: "Please add your name, a valid email and a few words about the project." });
+    const errs = validate(fields);
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      const first = form.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`);
+      first?.focus();
       return;
     }
-    const subject = `Project enquiry from ${name}`;
-    const body = `${message}\n\n— ${name}\n${email}`;
+
+    // Bots: filled the honeypot or submitted inhumanly fast. Drop quietly.
+    if (get("website") || Date.now() - started.current < MIN_FILL_MS) {
+      setStatus("sent");
+      return;
+    }
+
+    const subject = `Project enquiry from ${fields.name}${fields.company ? ` (${fields.company})` : ""}`;
+    const body = `${fields.message}\n\nProject type: ${fields.type || "—"}\nCompany: ${fields.company || "—"}\n\n— ${fields.name}\n${fields.email}`;
     const href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setStatus({ kind: "ready", href });
-    window.location.href = href;
+    setMailHref(href);
+
+    if (!ENDPOINT) {
+      setStatus("mail");
+      window.location.href = href;
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...fields, _subject: subject }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus("sent");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
   }
 
   async function copyEmail() {
@@ -46,86 +98,122 @@ export function Contact() {
     }
   }
 
-  return (
-    <section id="contact" className="border-t border-line bg-bg2">
-      <div className="wrap grid gap-14 py-24 md:py-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-[72px]">
-        <Reveal className="flex flex-col gap-6">
-          <p className="eyebrow">07 — Contact</p>
-          <h2 className="max-w-[14ch] text-[40px] font-semibold leading-[1.02] tracking-tightest sm:text-[60px]">{contact.title}</h2>
-          <p className="max-w-[46ch] text-lg text-mute">{contact.lead}</p>
+  const err = (k: keyof Fields) =>
+    errors[k] ? (
+      <p id={`cf-${k}-err`} className="text-[13px] text-[#FFB4A8]">
+        {errors[k]}
+      </p>
+    ) : null;
+  const aria = (k: keyof Fields) => ({ "aria-invalid": errors[k] ? true : undefined, "aria-describedby": errors[k] ? `cf-${k}-err` : undefined });
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${site.email}`}
-              className="break-all border-b border-accent pb-1 text-[22px] font-medium tracking-tight transition-colors hover:text-accent sm:text-[28px]"
-            >
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="on-night bg-night text-white">
+      <div className="wrap grid gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="flex flex-col gap-6">
+          <p className="eyebrow text-night-mute">07 — Contact</p>
+          <h2 id="contact-title" className="max-w-[15ch] text-[38px] font-semibold leading-[1.05] tracking-tightest sm:text-[52px]">
+            {contact.title}
+          </h2>
+          <p className="max-w-[46ch] text-lg text-[#C9CDD4]">{contact.lead}</p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={`mailto:${site.email}`} className="break-all text-[20px] font-medium underline decoration-white/30 underline-offset-[6px] hover:decoration-white sm:text-[24px]">
               {site.email}
             </a>
             <button
               type="button"
               onClick={copyEmail}
-              className="inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm text-mute transition-colors hover:bg-white/[0.04] hover:text-ink"
-              aria-label="Copy email address"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-night-mute transition-colors hover:bg-white/[0.06] hover:text-white"
             >
               {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-              <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+              <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-x-7 gap-y-3 text-[15px]">
-            <a className="link-u inline-flex items-center gap-1" href={site.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn <ArrowUpRight size={14} aria-hidden />
+          <SocialLinks tone="dark" />
+
+          {site.booking && (
+            <a href={site.booking} target="_blank" rel="noopener noreferrer" className="btn self-start border border-white/30 text-white hover:border-white">
+              Book a 30-minute call
             </a>
-            {site.github && (
-              <a className="link-u inline-flex items-center gap-1" href={site.github} target="_blank" rel="noopener noreferrer">
-                GitHub <ArrowUpRight size={14} aria-hidden />
-              </a>
+          )}
+        </div>
+
+        <form noValidate onSubmit={onSubmit} aria-describedby="cf-status" className="flex flex-col gap-4 rounded-card border border-night-line bg-night-2 p-6 sm:p-8">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="cf-name" className="text-[13px] text-night-mute">Name</label>
+              <input id="cf-name" name="name" autoComplete="name" required className="field" {...aria("name")} />
+              {err("name")}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="cf-email" className="text-[13px] text-night-mute">Email</label>
+              <input id="cf-email" name="email" type="email" autoComplete="email" required className="field" {...aria("email")} />
+              {err("email")}
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="cf-company" className="text-[13px] text-night-mute">
+                Company <span className="text-night-mute">(optional)</span>
+              </label>
+              <input id="cf-company" name="company" autoComplete="organization" className="field" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="cf-type" className="text-[13px] text-night-mute">Project type</label>
+              <select id="cf-type" name="type" className="field" defaultValue="">
+                <option value="" disabled>
+                  Choose one
+                </option>
+                {contact.projectTypes.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="cf-message" className="text-[13px] text-night-mute">Project description</label>
+            <textarea id="cf-message" name="message" rows={5} required className="field resize-y" {...aria("message")} />
+            {err("message")}
+          </div>
+
+          {/* Honeypot: hidden from people and assistive tech, attractive to bots. */}
+          <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="cf-website">Website</label>
+            <input id="cf-website" name="website" tabIndex={-1} autoComplete="off" />
+          </div>
+
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="btn mt-1 bg-white font-semibold text-night hover:bg-[#E9E8E4] disabled:opacity-70"
+          >
+            {status === "sending" && <Loader2 size={16} aria-hidden className="animate-spin" />}
+            {status === "sending" ? "Sending…" : ENDPOINT ? "Send message" : "Write email"}
+          </button>
+
+          <div id="cf-status" aria-live="polite" className="min-h-[22px] text-[13px] leading-relaxed">
+            {status === "idle" && (
+              <p className="text-night-mute">
+                {ENDPOINT ? "I reply within two working days." : "Opens your email app with your message filled in."}{" "}
+                <a href="/privacy/" className="inline-block py-1 underline underline-offset-2 hover:text-white">Privacy</a>
+              </p>
             )}
-            <a className="text-mute transition-colors hover:text-ink" href={`tel:${site.phone.replace(/\s/g, "")}`}>
-              {site.phone}
-            </a>
+            {status === "sent" && <p className="text-[#8FE3B9]">Thanks — your message is on its way. I&apos;ll reply by email.</p>}
+            {status === "mail" && (
+              <p className="text-night-mute">
+                Your email app should open with the message ready to send.{" "}
+                <a href={mailHref} className="underline underline-offset-2 hover:text-white">Open it again</a>.
+              </p>
+            )}
+            {status === "error" && (
+              <p className="text-[#FFB4A8]">
+                Sorry — the message didn&apos;t go through.{" "}
+                <a href={mailHref} className="underline underline-offset-2">Send it by email instead</a>.
+              </p>
+            )}
           </div>
-
-          <p className="inline-flex items-center gap-2 text-sm text-soft">
-            <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-emerald-400" />
-            {contact.availability}
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px] rounded-[14px] border border-line bg-card p-6 sm:p-8">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cf-name" className="text-[13px] text-mute">Name</label>
-              <input id="cf-name" name="name" autoComplete="name" required className="field" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cf-email" className="text-[13px] text-mute">Email</label>
-              <input id="cf-email" name="email" type="email" autoComplete="email" required className="field" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cf-msg" className="text-[13px] text-mute">What are you building?</label>
-              <textarea id="cf-msg" name="message" rows={5} required className="field resize-y" />
-            </div>
-
-            <button
-              type="submit"
-              className="min-h-[48px] rounded-md bg-accent px-5 text-[15px] font-semibold text-bg transition-transform hover:-translate-y-px"
-            >
-              Send message
-            </button>
-
-            <div aria-live="polite" className="min-h-[20px] text-[13px]">
-              {status.kind === "error" && <p className="text-rose-300">{status.msg}</p>}
-              {status.kind === "ready" && (
-                <p className="text-mute">
-                  Your email app should open with the message ready to send.{" "}
-                  <a href={status.href} className="link-u">Open it again</a> or write to {site.email}.
-                </p>
-              )}
-              {status.kind === "idle" && <p className="text-dim">Opens your email app with your message filled in.</p>}
-            </div>
-          </form>
-        </Reveal>
+        </form>
       </div>
     </section>
   );
