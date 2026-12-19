@@ -22,7 +22,7 @@ export const site = {
   /** Put a real photo at public/portrait.jpg and set this to "/portrait.jpg". */
   portrait: null as string | null,
   resume: "/Rutul-Patel-Resume.pdf",
-  title: "Rutul Patel | AI Engineer & Data Scientist | GenAI, RAG & Machine Learning",
+  title: "Rutul Patel — AI Engineer & Data Scientist | GenAI, RAG, ML",
   description:
     "Portfolio of Rutul Patel, AI engineer and data scientist building production GenAI, RAG, agentic AI and machine learning systems. Case studies and results.",
 };
@@ -97,6 +97,9 @@ export type Project = {
   period: string;
   role: string;
   summary: string;
+  /** Optional shorter title / description for search results (≤60 / ≤160 chars). */
+  seoTitle?: string;
+  seoDescription?: string;
   stack: string[];
   metric: { value: string; label: string } | null;
   problem: string;
@@ -114,6 +117,8 @@ export const projects: Project[] = [
   {
     slug: "multilingual-real-estate-ai-assistant",
     title: "Multilingual real estate AI assistant & admin copilot",
+    seoTitle: "Multilingual Real Estate AI Assistant (RAG)",
+    seoDescription: "Case study: a RAG buyer chatbot in English, Polish and Thai plus a tool-calling admin copilot, with hallucination guardrails, on FastAPI and Cloud Run.",
     category: "RAG & AI agents",
     domain: "Real estate",
     status: "In production",
@@ -284,6 +289,7 @@ export const projects: Project[] = [
   {
     slug: "real-time-bank-statement-analyzer",
     title: "Real-time bank statement analyzer",
+    seoDescription: "Case study: an SVC + Naive Bayes + Aho-Corasick service that tags bank transactions for underwriters with ~99% accuracy and 30–35% less manual work.",
     category: "ML classification",
     domain: "Fintech · underwriting",
     status: "Production",

@@ -20,14 +20,15 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Params): Metadata {
   const p = projects.find((x) => x.slug === params.slug);
   if (!p) return {};
-  const title = `${p.title} — case study | ${site.name}`;
+  const title = `${p.seoTitle ?? p.title} | ${site.name}`;
+  const description = p.seoDescription ?? p.summary;
   const path = `/projects/${p.slug}/`;
   return {
     title,
-    description: p.summary,
+    description,
     alternates: { canonical: path },
-    openGraph: { type: "article", url: path, title, description: p.summary, images: [{ url: "/og.png", width: 1200, height: 630, alt: site.name }] },
-    twitter: { card: "summary_large_image", title, description: p.summary, images: ["/og.png"] },
+    openGraph: { type: "article", url: path, title, description, images: [{ url: "/og.png", width: 1200, height: 630, alt: site.name }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
   };
 }
 

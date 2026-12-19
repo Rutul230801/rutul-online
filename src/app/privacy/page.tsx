@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: `Privacy | ${site.name}`,
   description: "How rutul.online handles the details you send through the contact form.",
   alternates: { canonical: "/privacy/" },
+  openGraph: { url: "/privacy/", title: `Privacy | ${site.name}` },
 };
 
 export default function Privacy() {
