@@ -1,22 +1,24 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
 import { contact, site } from "@/data/content";
 import { SocialLinks } from "./SocialLinks";
 
 /**
  * Contact form.
  *
- * The site is static (GitHub Pages), so messages go to a form service.
- * Set NEXT_PUBLIC_FORM_ENDPOINT at build time (e.g. a Formspree form URL —
- * these are public endpoints, not secrets). Without it the form composes the
- * same message in the visitor's email app and says so — it never pretends a
- * message was sent.
+ * The site is static (GitHub Pages), so messages are delivered through a
+ * form-forwarding endpoint that sends an email notification to `site.email`.
+ * Set NEXT_PUBLIC_FORM_ENDPOINT at build time to use a custom endpoint
+ * (e.g. Formspree or Web3Forms). Otherwise it uses FormSubmit's AJAX endpoint,
+ * which requires a single one-time email confirmation on the first submission.
  *
  * Spam protection: a hidden honeypot field plus a minimum fill time.
  */
-const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+const CUSTOM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+const ENDPOINT = CUSTOM_ENDPOINT || `https://formsubmit.co/ajax/${site.email}`;
 const MIN_FILL_MS = 2500;
 
 type Fields = { name: string; email: string; company: string; type: string; message: string };
@@ -35,11 +37,15 @@ function validate(f: Fields): Errors {
 }
 
 export function Contact() {
-  const started = useRef<number>(Date.now());
+  const started = useRef<number>(0);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [mailHref, setMailHref] = useState("");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    started.current = Date.now();
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -57,7 +63,7 @@ export function Contact() {
     }
 
     // Bots: filled the honeypot or submitted inhumanly fast. Drop quietly.
-    if (get("website") || Date.now() - started.current < MIN_FILL_MS) {
+    if (get("website") || (started.current > 0 && Date.now() - started.current < MIN_FILL_MS)) {
       setStatus("sent");
       return;
     }
@@ -67,22 +73,31 @@ export function Contact() {
     const href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setMailHref(href);
 
-    if (!ENDPOINT) {
-      setStatus("mail");
-      window.location.href = href;
-      return;
-    }
-
     setStatus("sending");
     try {
+      const payload = CUSTOM_ENDPOINT
+        ? { ...fields, _subject: subject }
+        : {
+            Name: fields.name,
+            Email: fields.email,
+            Company: fields.company || "Not provided",
+            "Project type": fields.type || "Not specified",
+            Message: fields.message,
+            _subject: subject,
+            _replyto: fields.email,
+            _template: "table",
+            _captcha: "false",
+          };
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...fields, _subject: subject }),
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(String(res.status));
+      const result = await res.json().catch(() => null);
+      if (!res.ok || (result && result.success === "false")) throw new Error(String(res.status));
       setStatus("sent");
       form.reset();
+      started.current = Date.now();
     } catch {
       setStatus("error");
     }
@@ -161,14 +176,17 @@ export function Contact() {
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="cf-type" className="text-[13px] text-night-mute">Project type</label>
-              <select id="cf-type" name="type" className="field" defaultValue="">
-                <option value="" disabled>
-                  Choose one
-                </option>
-                {contact.projectTypes.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select id="cf-type" name="type" className="field appearance-none pr-10" defaultValue="">
+                  <option value="" disabled>
+                    Choose one
+                  </option>
+                  {contact.projectTypes.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-night-mute" />
+              </div>
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -189,14 +207,14 @@ export function Contact() {
             className="btn mt-1 bg-white font-semibold text-night hover:bg-[#E9E8E4] disabled:opacity-70"
           >
             {status === "sending" && <Loader2 size={16} aria-hidden className="animate-spin" />}
-            {status === "sending" ? "Sending…" : ENDPOINT ? "Send message" : "Write email"}
+            {status === "sending" ? "Sending…" : "Send message"}
           </button>
 
           <div id="cf-status" aria-live="polite" className="min-h-[22px] text-[13px] leading-relaxed">
             {status === "idle" && (
               <p className="text-night-mute">
-                {ENDPOINT ? "I reply within two working days." : "Opens your email app with your message filled in."}{" "}
-                <a href="/privacy/" className="inline-block py-1 underline underline-offset-2 hover:text-white">Privacy</a>
+                I reply within two working days.{" "}
+                <Link href="/privacy/" className="inline-block py-1 underline underline-offset-2 hover:text-white">Privacy</Link>
               </p>
             )}
             {status === "sent" && <p className="text-[#8FE3B9]">Thanks — your message is on its way. I&apos;ll reply by email.</p>}

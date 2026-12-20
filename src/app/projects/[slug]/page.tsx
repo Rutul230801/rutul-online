@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { LinkOrNote } from "@/components/LinkOrNote";
+import { ShareButton } from "@/components/ShareButton";
 import { projects, site } from "@/data/content";
 import { buildCaseStudyData } from "@/lib/structuredData";
 
@@ -23,12 +24,13 @@ export function generateMetadata({ params }: Params): Metadata {
   const title = `${p.seoTitle ?? p.title} | ${site.name}`;
   const description = p.seoDescription ?? p.summary;
   const path = `/projects/${p.slug}/`;
+  const ogImage = `/og/${p.slug}.png`;
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "article", url: path, title, description, images: [{ url: "/og.png", width: 1200, height: 630, alt: site.name }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+    openGraph: { type: "article", url: path, title, description, images: [{ url: ogImage, width: 1200, height: 630, alt: p.title }] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 
@@ -48,7 +50,7 @@ export default function CaseStudy({ params }: Params) {
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
   const documented = p.implementation.filter((r) => r.v);
-  const missing = p.implementation.filter((r) => !r.v).map((r) => r.k);
+  const pageUrl = `${site.url}/projects/${p.slug}/`;
 
   return (
     <>
@@ -64,10 +66,13 @@ export default function CaseStudy({ params }: Params) {
         </nav>
 
         <header className="flex flex-col gap-5">
-          <p className="kicker">Case study {String(index + 1).padStart(2, "0")} · {p.category}</p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="kicker">Case study {String(index + 1).padStart(2, "0")} · {p.category}</p>
+            <ShareButton title={p.title} url={pageUrl} />
+          </div>
           <h1 className="max-w-[22ch] text-[36px] font-semibold leading-[1.06] tracking-tightest text-ink sm:text-[50px]">{p.title}</h1>
           <p className="max-w-[62ch] text-lg text-body sm:text-xl">{p.summary}</p>
-          <dl className="mt-2 grid overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4 [&>div]:bg-card" style={{ gap: 1 }}>
+          <dl className="mt-2 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4 [&>div]:bg-card">
             {[
               ["Organisation", p.org],
               ["Domain", p.domain],
@@ -116,9 +121,6 @@ export default function CaseStudy({ params }: Params) {
               </div>
             ))}
           </dl>
-          {missing.length > 0 && (
-            <p className="mt-3 text-sm text-dim">Not documented on this page yet: {missing.join(", ").toLowerCase()}.</p>
-          )}
         </Block>
 
         <Block label="Engineering challenges">

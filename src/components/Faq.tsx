@@ -17,7 +17,7 @@ export function Faq() {
             {faq.map((item, i) => (
               <details key={item.q} open={i === 0} className="group border-t border-line">
                 <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-medium transition-colors text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
-                  <h3>{item.q}</h3>
+                  <span>{item.q}</span>
                   <Plus
                     size={18}
                     aria-hidden
